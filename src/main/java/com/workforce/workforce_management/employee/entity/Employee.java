@@ -51,7 +51,8 @@ public class Employee {
     @Getter
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
-
+    @Version
+    private Long version;
     public Employee() {
     }
 
