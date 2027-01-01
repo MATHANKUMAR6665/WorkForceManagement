@@ -1,5 +1,6 @@
 package com.workforce.workforce_management.employee.service;
 
+import com.workforce.workforce_management.Common.exception.DuplicateResourceException;
 import com.workforce.workforce_management.Department.Entity.Department;
 import com.workforce.workforce_management.Department.repository.DepartmentRepository;
 import com.workforce.workforce_management.employee.dto.EmployeeRequestDTO;
@@ -38,6 +39,11 @@ public class EmployeeService {
     }
     public EmployeeResponseDTO createEmployee(EmployeeRequestDTO employeeRequestDTO){
         Employee employee=employeeMapper.toEntity(employeeRequestDTO);
+        if (employeeRepository.existsByEmail(employeeRequestDTO.getEmail())) {
+            throw new DuplicateResourceException(
+                    "Employee already exists with this email"
+            );
+        }
         Employee savedEmployee=employeeRepository.save(employee);
         return employeeMapper.toResponseDTO(savedEmployee);
     }

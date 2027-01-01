@@ -1,6 +1,7 @@
 
 package com.workforce.workforce_management.Department.service;
 
+import com.workforce.workforce_management.Common.exception.DuplicateResourceException;
 import com.workforce.workforce_management.Department.dto.DepartmentDetailResponseDTO;
 import com.workforce.workforce_management.Department.dto.DepartmentRequestDTO;
 import com.workforce.workforce_management.Department.dto.DepartmentResponseDTO;
@@ -27,9 +28,10 @@ public class DepartmentService {
             DepartmentRequestDTO request) {
 
         if (departmentRepository.existsByName(request.getName())) {
-            throw new IllegalArgumentException(
-                    "Department already exists"
+            throw new DuplicateResourceException(
+                    "Department already exists with this name"
             );
+
         }
 
         Department department = new Department();
