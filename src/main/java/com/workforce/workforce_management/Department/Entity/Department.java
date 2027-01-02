@@ -1,6 +1,7 @@
 
 package com.workforce.workforce_management.Department.Entity;
 
+import com.workforce.workforce_management.Common.entity.BaseAuditableEntity;
 import com.workforce.workforce_management.employee.entity.Employee;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -24,7 +25,7 @@ import jakarta.persistence.FetchType;
 )
 @Setter
 @Getter
-public class Department {
+public class Department extends BaseAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -4,11 +4,13 @@ import com.workforce.workforce_management.Common.dto.ApiResponse;
 import com.workforce.workforce_management.Common.exception.DuplicateResourceException;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 @SpringBootApplication
+
 public class WorkforceManagementApplication {
 
 	public static void main(String[] args) {

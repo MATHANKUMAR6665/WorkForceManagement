@@ -16,9 +16,11 @@ public class EmployeeResponseDTO {
     private boolean active;
     private Long departmentId;
     private String departmentName;
+    private Long version;
 
     public EmployeeResponseDTO() {
     }
+
 
     public EmployeeResponseDTO(
             Long id,
@@ -27,6 +29,7 @@ public class EmployeeResponseDTO {
             String email,
             String phone,
             boolean active,
+            Long version,
             Long departmentId,
             String departmentName) {
 
@@ -36,7 +39,9 @@ public class EmployeeResponseDTO {
         this.email = email;
         this.phone = phone;
         this.active = active;
+        this.version = version;
         this.departmentId = departmentId;
         this.departmentName = departmentName;
     }
+
 }

@@ -3,6 +3,7 @@ package com.workforce.workforce_management.employee.service;
 import com.workforce.workforce_management.Common.exception.DuplicateResourceException;
 import com.workforce.workforce_management.Department.Entity.Department;
 import com.workforce.workforce_management.Department.repository.DepartmentRepository;
+import com.workforce.workforce_management.audit.service.AuditService;
 import com.workforce.workforce_management.employee.dto.EmployeeRequestDTO;
 import com.workforce.workforce_management.employee.dto.EmployeeResponseDTO;
 import com.workforce.workforce_management.employee.dto.EmployeeUpdateRequestDTO;
@@ -15,7 +16,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,9 +30,12 @@ public class EmployeeService {
     private AuditService auditService;
     private EmployeeMapper employeeMapper;
     private final DepartmentRepository departmentRepository;
+    private static final Logger log =
+            LoggerFactory.getLogger(EmployeeService.class);
     public EmployeeService(EmployeeRepository employeeRepository,
                            AuditService auditService,EmployeeMapper employeeMapper,
-                           DepartmentRepository departmentRepository){
+                           DepartmentRepository departmentRepository
+                           ){
         this.employeeRepository=employeeRepository;
         this.auditService=auditService;
         this.employeeMapper=employeeMapper;
@@ -37,7 +44,12 @@ public class EmployeeService {
     public String getMessage(){
         return "WorkForce Management is running";
     }
+
+
+
     public EmployeeResponseDTO createEmployee(EmployeeRequestDTO employeeRequestDTO){
+
+        log.info("Starting employee creation");
         Employee employee=employeeMapper.toEntity(employeeRequestDTO);
         if (employeeRepository.existsByEmail(employeeRequestDTO.getEmail())) {
             throw new DuplicateResourceException(
@@ -45,6 +57,14 @@ public class EmployeeService {
             );
         }
         Employee savedEmployee=employeeRepository.save(employee);
+        log.info("Employee created successfully with ID: {}",
+                savedEmployee.getId());
+        auditService.recordAction(
+                "EMPLOYEE",
+                savedEmployee.getId(),
+                "CREATE",
+                "SYSTEM"
+        );
         return employeeMapper.toResponseDTO(savedEmployee);
     }
     public Optional<EmployeeResponseDTO> getEmployeeById(Long id) {
@@ -96,20 +116,14 @@ public class EmployeeService {
                         new RuntimeException("Employee not found")
                 );
 
+
         employee.setFirstName(firstName);
         employee.setLastName(lastName);
 
         return employee;
     }
 
-    @Transactional
-    public void demonstratePropagation() {
-        System.out.println("Outer transaction started");
 
-        auditService.recordAudit();
-
-        System.out.println("Outer transaction continued");
-    }
     @Transactional
     public EmployeeResponseDTO updateEmployee(
             Long id,
@@ -119,7 +133,12 @@ public class EmployeeService {
                 .orElseThrow(() ->
                         new RuntimeException("Employee not found")
                 );
-
+        if (!employee.getVersion().equals(request.getVersion())) {
+            throw new ObjectOptimisticLockingFailureException(
+                    Employee.class,
+                    employee.getId()
+            );
+        }
         employee.setFirstName(request.getFirstName());
         employee.setLastName(request.getLastName());
         employee.setPhone(request.getPhone());

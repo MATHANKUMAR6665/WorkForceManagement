@@ -1,36 +1,22 @@
 
 package com.workforce.workforce_management.employee.dto;
 
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
 public class EmployeeUpdateRequestDTO {
 
     private String firstName;
     private String lastName;
     private String phone;
+    @NotNull(message = "Version is required")
+    private Long version;
 
     public EmployeeUpdateRequestDTO() {
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
 
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
 }

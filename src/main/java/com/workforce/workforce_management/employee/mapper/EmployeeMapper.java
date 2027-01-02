@@ -34,8 +34,11 @@ public class EmployeeMapper {
                 employee.getEmail(),
                 employee.getPhone(),
                 employee.isActive(),
+                employee.getVersion(),
                 department != null ? department.getId() : null,
                 department != null ? department.getName() : null
+
+
         );
     }
 }

@@ -1,6 +1,7 @@
 
 package com.workforce.workforce_management.employee.entity;
 
+import com.workforce.workforce_management.Common.entity.BaseAuditableEntity;
 import com.workforce.workforce_management.Department.Entity.Department;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -16,7 +17,7 @@ import lombok.Setter;
                 )
         }
 )
-public class Employee {
+public class Employee extends BaseAuditableEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id")
     @Getter
@@ -24,6 +25,7 @@ public class Employee {
     private Department department;
     @Getter
     @Id
+    @Setter
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -52,6 +54,8 @@ public class Employee {
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
     @Version
+    @Getter
+    @Setter
     private Long version;
     public Employee() {
     }
